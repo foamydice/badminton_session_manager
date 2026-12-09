@@ -131,3 +131,27 @@ test('creating a session validates input', async () => {
     .send({ title: 'x', venue: 'y', starts_at: '2027-01-01T10:00:00', courts: 0, max_players: 4 });
   assert.strictEqual(res.status, 400);
 });
+
+test('session list includes confirmed and waitlist counts', async () => {
+  const t1 = await registerAndLogin('Hal');
+  const t2 = await registerAndLogin('Ivy');
+  const created = await request(app)
+    .post('/sessions')
+    .set(auth(t1))
+    .send({
+      title: 'List test',
+      venue: 'Gym',
+      starts_at: '2027-04-01T19:00:00',
+      courts: 1,
+      max_players: 1,
+    });
+  const id = created.body.id;
+  await request(app).post(`/sessions/${id}/signup`).set(auth(t1));
+  await request(app).post(`/sessions/${id}/signup`).set(auth(t2));
+
+  const list = await request(app).get('/sessions').set(auth(t1));
+  assert.strictEqual(list.status, 200);
+  const row = list.body.find((s) => s.id === id);
+  assert.strictEqual(row.confirmed_count, 1);
+  assert.strictEqual(row.waitlist_count, 1);
+});

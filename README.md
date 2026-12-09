@@ -2,7 +2,7 @@
 
 A web app for badminton clubs and friend groups to run weekly sessions: sign up, waitlist, split costs and (soon) generate fair doubles rotations.
 
-> Status: back end in progress. Front end and rotation algorithm to come.
+> Status: back end and front end working. The rotation algorithm is the next piece to build.
 
 ## Features
 
@@ -11,13 +11,13 @@ A web app for badminton clubs and friend groups to run weekly sessions: sign up,
 - [x] Sign up with automatic waitlist, and waitlist promotion when someone withdraws
 - [x] Cost split per confirmed player, rounded up to the cent
 - [ ] Fair doubles rotation (`server/src/rotation.js`)
-- [ ] React front end
+- [x] React front end (login, session list, create session, sign up / withdraw, cost)
 - [ ] Attendance history
 - [ ] Deployment
 
 ## Tech
 
-Node.js, Express, PostgreSQL. React (Vite) front end to come.
+Node.js, Express, PostgreSQL (Supabase), React (Vite), React Router.
 
 ## Run the server locally
 
@@ -32,6 +32,18 @@ npm run dev
 ```
 
 Check it works: open http://localhost:4000/health, which should show `{"ok":true}`.
+
+## Run the front end locally
+
+In a second terminal, with the server running:
+
+```
+cd client
+npm install
+npm run dev
+```
+
+Open http://localhost:5173. The client talks to the API at `http://localhost:4000` by default. To change that, copy `client/.env.example` to `client/.env` and edit `VITE_API_URL`.
 
 ## Tests
 

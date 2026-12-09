@@ -12,7 +12,7 @@ CREATE TABLE IF NOT EXISTS sessions (
     id          SERIAL PRIMARY KEY,
     title       TEXT NOT NULL,
     venue       TEXT NOT NULL,
-    starts_at   TIMESTAMP NOT NULL,
+    starts_at   TIMESTAMPTZ NOT NULL,
     courts      INTEGER NOT NULL CHECK (courts > 0),
     max_players INTEGER NOT NULL CHECK (max_players > 0),
     court_cost  NUMERIC(8,2) NOT NULL DEFAULT 0,  -- total cost for all courts

@@ -7,16 +7,22 @@ module.exports = function sessionRoutes(pool) {
   // List upcoming sessions with confirmed/waitlist counts.
   router.get('/', requireAuth, async (req, res) => {
     try {
-      const { rows } = await pool.query(
-        `SELECT s.*,
-                COUNT(*) FILTER (WHERE su.status = 'confirmed') AS confirmed_count,
-                COUNT(*) FILTER (WHERE su.status = 'waitlist')  AS waitlist_count
-         FROM sessions s
-         LEFT JOIN signups su ON su.session_id = s.id
-         GROUP BY s.id
-         ORDER BY s.starts_at`
+      const sessions = await pool.query('SELECT * FROM sessions ORDER BY starts_at, id');
+      const counts = await pool.query(
+        'SELECT session_id, status, COUNT(*)::int AS n FROM signups GROUP BY session_id, status'
       );
-      res.json(rows);
+      const tally = {};
+      for (const c of counts.rows) {
+        tally[c.session_id] = tally[c.session_id] || { confirmed: 0, waitlist: 0 };
+        tally[c.session_id][c.status] = c.n;
+      }
+      res.json(
+        sessions.rows.map((s) => ({
+          ...s,
+          confirmed_count: tally[s.id]?.confirmed ?? 0,
+          waitlist_count: tally[s.id]?.waitlist ?? 0,
+        }))
+      );
     } catch (err) {
       console.error(err);
       res.status(500).json({ error: 'Server error' });
